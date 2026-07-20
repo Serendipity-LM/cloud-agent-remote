@@ -1,0 +1,58 @@
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    environment:
+      CCR_ACCESS_TOKEN: ${CCR_ACCESS_TOKEN:?set CCR_ACCESS_TOKEN in .env}
+      CODEX_BASE_URL: ${CODEX_BASE_URL:-}
+      CODEX_API_KEY: ${CODEX_API_KEY:-}
+      CODEX_MODELS: ${CODEX_MODELS:-}
+      CODEX_DEFAULT_MODEL: ${CODEX_DEFAULT_MODEL:-}
+      OPENCODE_BASE_URL: ${OPENCODE_BASE_URL:-}
+      CCR_OPENCODE_API_KEY: ${OPENCODE_API_KEY:-}
+      OPENCODE_PROVIDER_ID: ${OPENCODE_PROVIDER_ID:-custom}
+      OPENCODE_PROVIDER_NAME: ${OPENCODE_PROVIDER_NAME:-Custom OpenAI-compatible}
+      OPENCODE_MODELS: ${OPENCODE_MODELS:-}
+      OPENCODE_DEFAULT_MODEL: ${OPENCODE_DEFAULT_MODEL:-}
+      OPENCODE_OCR_MODELS: ${OPENCODE_OCR_MODELS:-}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng+chi_sim}
+      OCR_TIMEOUT_SECONDS: ${OCR_TIMEOUT_SECONDS:-30}
+    volumes:
+      - ./config.json:/config/config.json:ro
+      - codex-data:/data/codex
+      - opencode-data:/data/opencode
+      - ${WORKSPACE_ROOT:-/root/workspace}:/workspaces
+      - /root/workspace/agent/investment-note-agent:/workspaces/investment-note-agent
+    expose:
+      - "8787"
+    ports:
+      - "127.0.0.1:8787:8787"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8787/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  caddy:
+    image: docker.m.daocloud.io/library/caddy:2
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      PUBLIC_IP: ${PUBLIC_IP:?set PUBLIC_IP in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  codex-data:
+  opencode-data:
+  caddy-data:
+  caddy-config:

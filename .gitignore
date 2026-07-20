@@ -1,0 +1,17 @@
+.DS_Store
+.env
+config.json
+data/
+bin/
+server/server
+server/node_modules/
+server/dist/
+server/*.tsbuildinfo
+web/node_modules/
+web/dist/
+web/android/
+web/*.js
+web/*.d.ts
+web/*.tsbuildinfo
+*.apk
+*.aab

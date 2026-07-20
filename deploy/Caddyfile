@@ -1,0 +1,9 @@
+http://{$PUBLIC_IP} {
+  encode zstd gzip
+  reverse_proxy gateway:8787
+}
+
+{$DOMAIN} {
+  encode zstd gzip
+  reverse_proxy gateway:8787
+}

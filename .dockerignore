@@ -1,0 +1,12 @@
+.git
+.env
+config.json
+data
+bin
+server/node_modules
+server/dist
+server/*.tsbuildinfo
+web/node_modules
+web/dist
+web/android
+web/*.tsbuildinfo

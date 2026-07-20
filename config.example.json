@@ -1,0 +1,45 @@
+{
+  "listen": ":8787",
+  "access_token": "replace-with-at-least-32-random-characters",
+  "web_dir": "/app/web",
+  "allowed_origins": [
+    "http://localhost",
+    "https://localhost"
+  ],
+  "backends": [
+    {
+      "id": "codex",
+      "type": "codex",
+      "bin": "codex",
+      "managed": true,
+      "listen": "ws://127.0.0.1:4222",
+      "token_file": "/data/codex/app-server-token"
+    },
+    {
+      "id": "opencode",
+      "type": "opencode",
+      "bin": "opencode",
+      "managed": true,
+      "listen": "http://127.0.0.1:4096",
+      "username": "opencode",
+      "password_file": "/data/opencode/server-password"
+    }
+  ],
+  "security": {
+    "ticket_ttl_seconds": 60,
+    "max_connections": 5,
+    "network_access": false,
+    "danger_full_access": false
+  },
+  "ui": {
+    "show_tool_messages": false
+  },
+  "projects": [
+    {
+      "id": "my-project",
+      "name": "My Project",
+      "path": "/workspaces/my-project",
+      "backend": ["codex", "opencode"]
+    }
+  ]
+}
